@@ -36,9 +36,9 @@
       { v: "concussion", label: "Sports-related concussion", short: "Concussion", opts: YN, def: "0" }
     ]}
   ];
-  var EXAMPLE = { grade: "9", female: "1", raceeth: "Black", sexual_minority: "1", sad_hopeless: "1", plan: "1",
-    nicotine_status: "2", alcohol_status: "1", marijuana_status: "2", other_drug_any: "1", early_onset_any: "0",
-    bullying_count: "2", school_victim_any: "1", fighting_any: "1", weapon_any: "0", sexual_dating_violence_any: "1",
+  var EXAMPLE = { grade: "12", female: "0", raceeth: "Other", sexual_minority: "0", sad_hopeless: "1", plan: "1",
+    nicotine_status: "2", alcohol_status: "0", marijuana_status: "0", other_drug_any: "1", early_onset_any: "0",
+    bullying_count: "0", school_victim_any: "1", fighting_any: "1", weapon_any: "0", sexual_dating_violence_any: "1",
     sexual_behavior: "1", concussion: "0" };
   var FIELD = {}; GROUPS.forEach(function (g) { g.fields.forEach(function (f) { FIELD[f.v] = f; }); });
 
@@ -201,16 +201,18 @@
         (s.d.val > 0 ? "+" : "−") + nz(Math.abs(s.d.val).toFixed(3)) + "</text>");
     });
     // labels above, stacked in rows to avoid overlap
-    var rowsEnd = [-1e9, -1e9, -1e9, -1e9];
+    var rowsEnd = [-1e9, -1e9, -1e9, -1e9], lines = [], texts = [];
     segs.slice().sort(function (a, b) { return a.xc - b.xc; }).forEach(function (s) {
       var txt = s.d.other ? s.d.other + " other predictors" : FIELD[s.d.v].short + " = " + shortVal(s.d.v, x[s.d.v]);
       var wTxt = txt.length * 5.9, x0 = Math.min(Math.max(s.xc - wTxt / 2, 2), W - 2 - wTxt), r = 0;
       while (r < 3 && x0 < rowsEnd[r] + 6) r++;
       if (x0 < rowsEnd[r] + 6) return;
       rowsEnd[r] = x0 + wTxt; var yy = 50 - r * 14;
-      svg.push('<line x1="' + s.xc.toFixed(1) + '" y1="' + (bandY - h - 1) + '" x2="' + s.xc.toFixed(1) + '" y2="' + (yy + 3) + '" stroke="#cfd4da" stroke-width="0.7"/>');
-      svg.push('<text x="' + (x0 + wTxt / 2).toFixed(1) + '" y="' + yy + '" font-size="11" text-anchor="middle" fill="' + (s.d.other ? "#888" : s.p ? "#b23a35" : NEG) + '">' + esc(txt) + "</text>");
+      lines.push('<line x1="' + s.xc.toFixed(1) + '" y1="' + (bandY - h - 1) + '" x2="' + s.xc.toFixed(1) + '" y2="' + (yy + 3) + '" stroke="#cfd4da" stroke-width="0.7"/>');
+      texts.push('<rect x="' + (x0 - 2).toFixed(1) + '" y="' + (yy - 10) + '" width="' + (wTxt + 4).toFixed(1) + '" height="13" fill="#fff"/>');
+      texts.push('<text x="' + (x0 + wTxt / 2).toFixed(1) + '" y="' + yy + '" font-size="11" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" fill="' + (s.d.other ? "#888" : s.p ? "#b23a35" : NEG) + '">' + esc(txt) + "</text>");
     });
+    svg.push(lines.join("") + texts.join(""));
     // f(x) and E[f(X)]
     svg.push('<line x1="' + X(f) + '" y1="' + (bandY + h) + '" x2="' + X(f) + '" y2="' + (bandY + h + 12) + '" stroke="#1d2733" stroke-width="1.2"/>');
     svg.push('<text x="' + X(f) + '" y="' + (bandY + h + 25) + '" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d2733"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>) = ' + nz(f.toFixed(3)) + "</text>");
