@@ -20,7 +20,10 @@ train, test = train_test_split(full, test_size=0.30, stratify=strata, random_sta
 train = train.sort_values(["year", "record"]).reset_index(drop=True)
 test = test.sort_values(["year", "record"]).reset_index(drop=True)
 VARS_FULL = pd.read_csv(f"{D}/vars_selected.csv").variable.tolist()
-BP = {r.model: json.loads(r.best_params) for r in pd.read_csv(f"{D}/best_params_train70.csv").itertuples()}
+# hyperparameters fixed in 06_model_development.ipynb (10-fold CV grid search in the training set)
+BP = {"LR": {"C": 0.1, "penalty": "l2"},
+      "XGB": {"learning_rate": 0.05, "max_depth": 2, "n_estimators": 300},
+      "LightGBM": {"n_estimators": 300, "num_leaves": 3}}
 CAT_LEVELS = {"raceeth": ["White", "Asian", "Black", "Hispanic", "Other"], "nicotine_status": [0, 1, 2],
               "alcohol_status": [0, 1, 2], "marijuana_status": [0, 1, 2], "sexual_behavior": [0, 1, 2]}
 y_tr, y_te = train.sa.astype(int).values, test.sa.astype(int).values

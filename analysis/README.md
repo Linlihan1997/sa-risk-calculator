@@ -32,7 +32,11 @@ Run from the `analysis/` folder, in order.
 | 7 | `07_sensitivity_no_plan.py` | Sensitivity analysis without suicide plan |
 | 8 | `08_lr_coefficients.py` | Coefficients of the final logistic regression model on the original scale, with bootstrap 95% CIs |
 | 9 | `09_survey_weighted_regression.py` | Secondary analysis: survey-weighted multivariable logistic regression of all 28 candidates |
-| 10 | `10_figure2_feature_selection.R` | Figure 2 (LASSO paths, cross-validation curve and Boruta importance) |
+| 10 | `10_figure2_feature_selection.R` | LASSO paths, cross-validation curve and Boruta importance (Figure S2 in the Psychology of Violence version) |
+| 11 | `11_theory_domains.py` | Theory-informed analyses: a priori domains (ideation-to-action framework), nested and leave-one-domain-out models, Shapley decomposition of the test-set AUC across domains (with alternative domain assignments), domain-level SHAP, survey-weighted analyses of cumulative painful and provocative experiences, Plan × Capability interactions, plan-stratified models, structured screening rules, additivity, subgroup performance, and temporal-precedence sensitivity analysis |
+| 12 | `12_fig_ppe_plan.py` | Predictive margins of suicide attempt by number of painful and provocative experiences and suicide plan (Figure 4A) |
+
+`theory_helpers.py` contains the survey-weighted logistic regression (Taylor linearization) and predictive margin functions shared by steps 11 and 12. Theory-informed outputs are written to `analysis/results/theory/`.
 
 Hyperparameters are fixed in the notebook; set `RUN_TUNING = True` in the notebook to repeat the grid search.
 The web calculator in the repository root is generated from the final model by `tools/export_web_model.py`.

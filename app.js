@@ -161,6 +161,36 @@
     svg.push("</svg>");
     document.getElementById("waterfall").innerHTML = svg.join("");
   }
+
+  // ---------- contributions aggregated by theoretical domain (ideation-to-action framework) ----------
+  var DOMAINS = [
+    { name: "Suicide plan", sub: "ideation severity", vars: ["plan"] },
+    { name: "Acquired capability", sub: "violence and drug exposure", vars: ["fighting_any", "sexual_dating_violence_any", "school_victim_any", "other_drug_any"] },
+    { name: "Practical capability", sub: "weapon carrying", vars: ["weapon_any"] },
+    { name: "Behavioral disinhibition", sub: "substance use, sexual behavior", vars: ["early_onset_any", "nicotine_status", "alcohol_status", "marijuana_status", "sexual_behavior"] },
+    { name: "Motivational factors", sub: "sadness, bullying", vars: ["sad_hopeless", "bullying_count"] },
+    { name: "Background", sub: "demographics", vars: ["grade", "female", "raceeth", "sexual_minority"] },
+    { name: "Other", sub: "sports-related concussion", vars: ["concussion"] }
+  ];
+  function renderDomains(sh) {
+    var val = {}; sh.vars.forEach(function (v, i) { val[v] = sh.values[i]; });
+    var rows = DOMAINS.map(function (d) { return { d: d, v: d.vars.reduce(function (s, k) { return s + (val[k] || 0); }, 0) }; });
+    var m = Math.max(0.02, Math.max.apply(null, rows.map(function (r) { return Math.abs(r.v); }))) * 1.15;
+    var W = 660, L = 250, Rr = 600, mid = (L + Rr) / 2, top = 8, rh = 34, H = top + rows.length * rh + 8;
+    var X = function (v) { return mid + v / m * (Rr - mid); };
+    var svg = ['<svg viewBox="0 0 ' + W + " " + H + '" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Segoe UI,Arial,sans-serif" role="img" aria-label="Contributions by theoretical domain">'];
+    svg.push('<line x1="' + mid + '" y1="' + top + '" x2="' + mid + '" y2="' + (H - 6) + '" stroke="#999"/>');
+    rows.forEach(function (r, i) {
+      var y = top + i * rh + 6, h = rh - 12, pos = r.v >= 0, x1 = Math.min(X(0), X(r.v)), w = Math.max(Math.abs(X(r.v) - X(0)), 1.5);
+      svg.push('<rect x="' + x1.toFixed(1) + '" y="' + y + '" width="' + w.toFixed(1) + '" height="' + h + '" fill="' + (pos ? "#ff0d57" : "#1e88e5") + '"/>');
+      svg.push('<text x="' + (pos ? x1 + w + 6 : x1 - 6).toFixed(1) + '" y="' + (y + h / 2 + 4) + '" font-size="12" fill="' + (pos ? "#ff0d57" : "#1e88e5") +
+        '" text-anchor="' + (pos ? "start" : "end") + '">' + (pos ? "+" : "−") + Math.abs(r.v * 100).toFixed(1) + " pp</text>");
+      svg.push('<text x="' + (L - 70) + '" y="' + (y + h / 2) + '" font-size="12.5" text-anchor="end" fill="#333">' + esc(r.d.name) + "</text>");
+      svg.push('<text x="' + (L - 70) + '" y="' + (y + h / 2 + 13) + '" font-size="10.5" text-anchor="end" fill="#777">' + esc(r.d.sub) + "</text>");
+    });
+    svg.push("</svg>");
+    document.getElementById("domains").innerHTML = svg.join("");
+  }
   function niceStep(raw) {
     var p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
     return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
@@ -189,7 +219,7 @@
 
   function update() {
     var x = values(), sh = C.shap(M, x, 300, 2026);
-    renderRisk(sh.fx, sh); renderWaterfall(sh, x);
+    renderRisk(sh.fx, sh); renderWaterfall(sh, x); renderDomains(sh);
     var mb = document.getElementById("mobile-bar");
     mb.innerHTML = "Estimated probability <b>" + fmt(sh.fx) + "</b> · " + (sh.fx >= M.threshold ? "Above" : "Below") + " threshold";
     mb.className = "mobile-bar " + (sh.fx >= M.threshold ? "high" : "low");
