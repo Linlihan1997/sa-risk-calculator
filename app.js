@@ -73,9 +73,8 @@
   });
 
   // ---------- rendering ----------
-  var ICON_HIGH = '<svg viewBox="0 0 48 44" width="52" height="48"><path d="M24 3L46 41H2z" fill="#c8102e"/><rect x="22" y="15" width="4" height="14" rx="2" fill="#fff"/><circle cx="24" cy="34.5" r="2.4" fill="#fff"/></svg>';
-  var ICON_LOW = '<svg viewBox="0 0 48 48" width="50" height="50"><circle cx="24" cy="24" r="21" fill="#1d4ed8"/><rect x="22" y="12" width="4" height="15" rx="2" fill="#fff"/><circle cx="24" cy="33.5" r="2.4" fill="#fff"/></svg>';
 
+  var POS = "#d24b45", NEG = "#2f7884", NEGB = "#6fb3bf", FONT = "Inter,Segoe UI,Arial,sans-serif";
   function nz(s) { return String(s).replace(/^([+\-−]?)0\./, "$1."); }
   function fmt(p) { return (p * 100).toFixed(0) + "%"; }
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -85,10 +84,9 @@
     var badge = document.getElementById("risk-badge");
     badge.textContent = high ? "Above threshold" : "Below threshold"; badge.className = "badge " + (high ? "high" : "low");
     var pr = document.getElementById("risk-prob"); pr.textContent = fmt(p); pr.className = "risk-prob " + (high ? "high" : "low");
-    document.getElementById("risk-icon").innerHTML = high ? ICON_HIGH : ICON_LOW;
     document.getElementById("risk-text").textContent = high
-      ? "The estimated probability is at or above the model threshold (" + fmt(M.threshold) + "), indicating high suicide attempt risk; timely assessment and intervention are recommended."
-      : "The estimated probability is below the model threshold (" + fmt(M.threshold) + "). This does not rule out suicide attempt risk.";
+      ? "At or above the model threshold of " + fmt(M.threshold) + ", indicating high suicide attempt risk. Timely assessment and intervention are recommended."
+      : "Below the model threshold of " + fmt(M.threshold) + ". This does not rule out suicide attempt risk.";
     document.getElementById("meter-marker").style.left = (p * 100) + "%";
     document.getElementById("meter-threshold").style.left = (M.threshold * 100) + "%";
     document.getElementById("meter").setAttribute("aria-label", "Estimated probability " + fmt(p) + "; threshold " + fmt(M.threshold));
@@ -100,8 +98,8 @@
     ups.concat(downs).forEach(function (i) {
       var v = sh.vars[i], up = sh.values[i] > 0, li = document.createElement("li");
       li.className = up ? "up" : "down";
-      li.innerHTML = '<span class="arrow">' + (up ? "↑" : "↓") + "</span><span><b>" + esc(FIELD[v].short) + "</b> (" +
-        esc(shortVal(v, values()[v])) + ") " + (up ? "increases" : "decreases") + " the probability.</span>";
+      li.innerHTML = '<span class="arrow">' + (up ? "↑" : "↓") + "</span><span><b>" + esc(FIELD[v].short) + " = " +
+        esc(shortVal(v, values()[v])) + "</b> " + (up ? "increases" : "decreases") + " the probability by " + Math.abs(sh.values[i] * 100).toFixed(1) + " pp</span>";
       ul.appendChild(li);
     });
     if (!ul.children.length) ul.innerHTML = "<li>No single predictor changes the estimate by more than 0.2 percentage points.</li>";
@@ -111,7 +109,7 @@
     var MAXR = 10, n = sh.vars.length;
     var order = sh.values.map(function (v, i) { return i; }).sort(function (a, b) { return Math.abs(sh.values[b]) - Math.abs(sh.values[a]); });
     var rows = order.slice(0, MAXR - 1).map(function (i) {
-      return { label: shortVal(sh.vars[i], x[sh.vars[i]]) + " = " + FIELD[sh.vars[i]].short, val: sh.values[i] };
+      return { label: FIELD[sh.vars[i]].short + " = " + shortVal(sh.vars[i], x[sh.vars[i]]), val: sh.values[i] };
     });
     var rest = order.slice(MAXR - 1);
     if (rest.length) rows.push({ label: rest.length + " other predictors", val: rest.reduce(function (s, i) { return s + sh.values[i]; }, 0), other: true });
@@ -123,9 +121,9 @@
     segs.forEach(function (s) { lo = Math.min(lo, s[0], s[1]); hi = Math.max(hi, s[0], s[1]); });
     var pad = (hi - lo) * 0.12 + 0.01; lo = Math.max(0, lo - pad); hi = Math.min(1, hi + pad);
 
-    var W = 660, L = 250, Rr = 640, top = 40, rh = 34, H = top + rows.length * rh + 52;
+    var W = 620, L = 220, Rr = 600, top = 40, rh = 32, H = top + rows.length * rh + 52;
     var X = function (v) { return L + (v - lo) / (hi - lo) * (Rr - L); };
-    var svg = ['<svg viewBox="0 0 ' + W + " " + H + '" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Segoe UI,Arial,sans-serif" role="img" aria-label="SHAP waterfall plot">'];
+    var svg = ['<svg viewBox="0 0 ' + W + " " + H + '" xmlns="http://www.w3.org/2000/svg" font-family="' + FONT + '" role="img" aria-label="SHAP waterfall plot">'];
     // grid ticks
     var step = niceStep((hi - lo) / 5), t0 = Math.ceil(lo / step) * step, axisY = top + rows.length * rh + 8;
     for (var t = t0; t <= hi + 1e-9; t += step) {
@@ -144,7 +142,7 @@
     rows.forEach(function (row, r) {
       var y = top + r * rh + 5, h = rh - 10, a = segs[r][0], b = segs[r][1], pos = b >= a;
       var x1 = X(Math.min(a, b)), x2 = X(Math.max(a, b)), w = Math.max(x2 - x1, 1.5), tip = Math.min(8, w * 0.6);
-      var col = pos ? "#ff0d57" : "#1e88e5", pts;
+      var col = row.other ? (pos ? "#e8a39f" : "#a9d3da") : (pos ? POS : NEGB), pts;
       if (pos) pts = [[x1, y], [x1 + w - tip, y], [x1 + w, y + h / 2], [x1 + w - tip, y + h], [x1, y + h]];
       else pts = [[x1 + w, y], [x1 + tip, y], [x1, y + h / 2], [x1 + tip, y + h], [x1 + w, y + h]];
       svg.push('<polygon points="' + pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") + '" fill="' + col + '"/>');
@@ -155,7 +153,7 @@
       var txt = (row.val >= 0 ? "+" : "−") + nz(Math.abs(row.val).toFixed(3));
       var inside = w > 52;
       var tx = inside ? x1 + w / 2 : (pos ? x1 + w + 6 : x1 - 6);
-      svg.push('<text x="' + tx + '" y="' + (y + h / 2 + 4) + '" font-size="12" fill="' + (inside ? "#fff" : col) + '" text-anchor="' +
+      svg.push('<text x="' + tx + '" y="' + (y + h / 2 + 4) + '" font-size="12" fill="' + (inside ? (row.other ? "#333" : "#fff") : (pos ? POS : NEG)) + '" text-anchor="' +
         (inside ? "middle" : (pos ? "start" : "end")) + '">' + txt + "</text>");
       svg.push('<text x="' + (L - 10) + '" y="' + (y + h / 2 + 4) + '" font-size="12.5" text-anchor="end" fill="' + (row.other ? "#777" : "#333") + '">' + esc(row.label) + "</text>");
     });
@@ -163,31 +161,99 @@
     document.getElementById("waterfall").innerHTML = svg.join("");
   }
 
+
+  // ---------- force plot (layout as in the supplementary SHAP figure) ----------
+  function renderForce(sh, x) {
+    var MIN = 0.012, f = sh.fx, base = sh.base;
+    var items = sh.vars.map(function (v, i) { return { v: v, val: sh.values[i] }; });
+    var pos = items.filter(function (d) { return d.val > 0; }).sort(function (a, b) { return b.val - a.val; });
+    var neg = items.filter(function (d) { return d.val < 0; }).sort(function (a, b) { return a.val - b.val; });
+    function merge(arr, k) {
+      var big = arr.filter(function (d, i) { return i < k && Math.abs(d.val) >= MIN; }), small = arr.filter(function (d, i) { return !(i < k && Math.abs(d.val) >= MIN); });
+      if (small.length) big.push({ other: small.length, val: small.reduce(function (s, d) { return s + d.val; }, 0) });
+      return big;
+    }
+    pos = merge(pos, 5); neg = merge(neg, 3);
+    var left = f - pos.reduce(function (s, d) { return s + d.val; }, 0), right = f - neg.reduce(function (s, d) { return s + d.val; }, 0);
+    var lo = Math.max(0, Math.min(left, base) - 0.04), hi = Math.min(1, Math.max(right, base) + 0.04);
+    var W = 660, L0 = 14, R0 = 646, bandY = 74, h = 13, tip = 7;
+    var X = function (v) { return L0 + (v - lo) / (hi - lo) * (R0 - L0); };
+    var svg = ['<svg viewBox="0 0 ' + W + ' 196" xmlns="http://www.w3.org/2000/svg" font-family="' + FONT + '" role="img" aria-label="SHAP force plot">'];
+    var segs = [], cumP = 0;
+    pos.forEach(function (d, k) {
+      var x2 = X(f - cumP); cumP += d.val; var x1 = X(f - cumP);
+      var notch = k < pos.length - 1, t = Math.min(tip, (x2 - x1) * 0.6);
+      var pts = [[x1, bandY - h], [x2 - t, bandY - h], [x2, bandY], [x2 - t, bandY + h], [x1, bandY + h]].concat(notch ? [[x1 + t, bandY]] : []);
+      svg.push('<polygon points="' + pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") + '" fill="' + (d.other ? "#e8a39f" : POS) + '" stroke="#fff" stroke-width="1"/>');
+      segs.push({ d: d, p: true, xc: (x1 + x2) / 2, w: x2 - x1 });
+    });
+    var xl = X(f), cum = 0;
+    neg.forEach(function (d, k) {
+      cum -= d.val; var x2 = X(f + cum), x1 = xl; xl = x2;
+      var notch = k < neg.length - 1, t = Math.min(tip, (x2 - x1) * 0.6);
+      var pts = [[x1 + t, bandY - h], [x2, bandY - h]].concat(notch ? [[x2 + t, bandY]] : []).concat([[x2, bandY + h], [x1 + t, bandY + h], [x1, bandY]]);
+      svg.push('<polygon points="' + pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") + '" fill="' + (d.other ? "#bfe0e5" : NEGB) + '" stroke="#fff" stroke-width="1"/>');
+      segs.push({ d: d, p: false, xc: (x1 + x2) / 2, w: x2 - x1 });
+    });
+    // values inside wide segments
+    segs.forEach(function (s) {
+      if (s.w > 40) svg.push('<text x="' + s.xc.toFixed(1) + '" y="' + (bandY + 4) + '" font-size="11" text-anchor="middle" fill="' + (s.d.other ? "#333" : "#fff") + '">' +
+        (s.d.val > 0 ? "+" : "−") + nz(Math.abs(s.d.val).toFixed(3)) + "</text>");
+    });
+    // labels above, stacked in rows to avoid overlap
+    var rowsEnd = [-1e9, -1e9, -1e9, -1e9];
+    segs.slice().sort(function (a, b) { return a.xc - b.xc; }).forEach(function (s) {
+      var txt = s.d.other ? s.d.other + " other predictors" : FIELD[s.d.v].short + " = " + shortVal(s.d.v, x[s.d.v]);
+      var wTxt = txt.length * 5.9, x0 = Math.min(Math.max(s.xc - wTxt / 2, 2), W - 2 - wTxt), r = 0;
+      while (r < 3 && x0 < rowsEnd[r] + 6) r++;
+      if (x0 < rowsEnd[r] + 6) return;
+      rowsEnd[r] = x0 + wTxt; var yy = 50 - r * 14;
+      svg.push('<line x1="' + s.xc.toFixed(1) + '" y1="' + (bandY - h - 1) + '" x2="' + s.xc.toFixed(1) + '" y2="' + (yy + 3) + '" stroke="#cfd4da" stroke-width="0.7"/>');
+      svg.push('<text x="' + (x0 + wTxt / 2).toFixed(1) + '" y="' + yy + '" font-size="11" text-anchor="middle" fill="' + (s.d.other ? "#888" : s.p ? "#b23a35" : NEG) + '">' + esc(txt) + "</text>");
+    });
+    // f(x) and E[f(X)]
+    svg.push('<line x1="' + X(f) + '" y1="' + (bandY + h) + '" x2="' + X(f) + '" y2="' + (bandY + h + 12) + '" stroke="#1d2733" stroke-width="1.2"/>');
+    svg.push('<text x="' + X(f) + '" y="' + (bandY + h + 25) + '" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1d2733"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>) = ' + nz(f.toFixed(3)) + "</text>");
+    svg.push('<line x1="' + X(base) + '" y1="' + (bandY + h) + '" x2="' + X(base) + '" y2="' + (bandY + h + 34) + '" stroke="#555" stroke-dasharray="2,2"/>');
+    svg.push('<text x="' + X(base) + '" y="' + (bandY + h + 46) + '" font-size="12" text-anchor="middle" fill="#444">E[<tspan font-style="italic">f</tspan>(<tspan font-style="italic">X</tspan>)] = ' + nz(base.toFixed(3)) + "</text>");
+    // axis
+    var ay = 152, step = niceStep((hi - lo) / 6), t0 = Math.ceil(lo / step) * step;
+    svg.push('<line x1="' + L0 + '" y1="' + ay + '" x2="' + R0 + '" y2="' + ay + '" stroke="#333"/>');
+    for (var t = t0; t <= hi + 1e-9; t += step) {
+      svg.push('<line x1="' + X(t) + '" y1="' + ay + '" x2="' + X(t) + '" y2="' + (ay + 4) + '" stroke="#333"/>');
+      svg.push('<text x="' + X(t) + '" y="' + (ay + 16) + '" font-size="11" text-anchor="middle" fill="#333">' + (Math.abs(t) < 1e-9 ? "0" : nz(t.toFixed(step >= 0.1 - 1e-9 ? 1 : 2))) + "</text>");
+    }
+    svg.push('<text x="' + ((L0 + R0) / 2) + '" y="' + (ay + 36) + '" font-size="12" text-anchor="middle" fill="#333">Predicted probability</text>');
+    svg.push("</svg>");
+    document.getElementById("force").innerHTML = svg.join("");
+  }
+
   // ---------- contributions aggregated by theoretical domain (ideation-to-action framework) ----------
   var DOMAINS = [
-    { name: "Suicide plan", sub: "ideation severity", vars: ["plan"] },
-    { name: "Acquired capability", sub: "violence and drug exposure", vars: ["fighting_any", "sexual_dating_violence_any", "school_victim_any", "other_drug_any"] },
-    { name: "Practical capability", sub: "weapon carrying", vars: ["weapon_any"] },
-    { name: "Behavioral disinhibition", sub: "substance use, sexual behavior", vars: ["early_onset_any", "nicotine_status", "alcohol_status", "marijuana_status", "sexual_behavior"] },
-    { name: "Motivational factors", sub: "sadness, bullying", vars: ["sad_hopeless", "bullying_count"] },
-    { name: "Background", sub: "demographics", vars: ["grade", "female", "raceeth", "sexual_minority"] },
-    { name: "Other", sub: "sports-related concussion", vars: ["concussion"] }
+    { name: "Suicide plan", col: "#B2182B", sub: "ideation severity", vars: ["plan"] },
+    { name: "Acquired capability", col: "#E08214", sub: "violence and drug exposure", vars: ["fighting_any", "sexual_dating_violence_any", "school_victim_any", "other_drug_any"] },
+    { name: "Practical capability", col: "#8C510A", sub: "weapon carrying", vars: ["weapon_any"] },
+    { name: "Behavioral disinhibition", col: "#DFC27D", sub: "substance use, sexual behavior", vars: ["early_onset_any", "nicotine_status", "alcohol_status", "marijuana_status", "sexual_behavior"] },
+    { name: "Motivational factors", col: "#4393C3", sub: "sadness, bullying", vars: ["sad_hopeless", "bullying_count"] },
+    { name: "Background", col: "#9E9E9E", sub: "demographics", vars: ["grade", "female", "raceeth", "sexual_minority"] },
+    { name: "Other", col: "#C7E9C0", sub: "sports-related concussion", vars: ["concussion"] }
   ];
   function renderDomains(sh) {
     var val = {}; sh.vars.forEach(function (v, i) { val[v] = sh.values[i]; });
     var rows = DOMAINS.map(function (d) { return { d: d, v: d.vars.reduce(function (s, k) { return s + (val[k] || 0); }, 0) }; });
     var m = Math.max(0.02, Math.max.apply(null, rows.map(function (r) { return Math.abs(r.v); }))) * 1.15;
-    var W = 660, L = 250, Rr = 600, mid = (L + Rr) / 2, top = 8, rh = 34, H = top + rows.length * rh + 8;
+    var W = 480, L = 190, Rr = 420, mid = (L + Rr) / 2, top = 8, rh = 36, H = top + rows.length * rh + 8;
     var X = function (v) { return mid + v / m * (Rr - mid); };
-    var svg = ['<svg viewBox="0 0 ' + W + " " + H + '" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Segoe UI,Arial,sans-serif" role="img" aria-label="Contributions by theoretical domain">'];
-    svg.push('<line x1="' + mid + '" y1="' + top + '" x2="' + mid + '" y2="' + (H - 6) + '" stroke="#999"/>');
+    var svg = ['<svg viewBox="0 0 ' + W + " " + H + '" xmlns="http://www.w3.org/2000/svg" font-family="' + FONT + '" role="img" aria-label="Contributions by theoretical domain">'];
+    svg.push('<line x1="' + mid + '" y1="' + top + '" x2="' + mid + '" y2="' + (H - 6) + '" stroke="#9aa3ad"/>');
     rows.forEach(function (r, i) {
       var y = top + i * rh + 6, h = rh - 12, pos = r.v >= 0, x1 = Math.min(X(0), X(r.v)), w = Math.max(Math.abs(X(r.v) - X(0)), 1.5);
-      svg.push('<rect x="' + x1.toFixed(1) + '" y="' + y + '" width="' + w.toFixed(1) + '" height="' + h + '" fill="' + (pos ? "#ff0d57" : "#1e88e5") + '"/>');
-      svg.push('<text x="' + (pos ? x1 + w + 6 : x1 - 6).toFixed(1) + '" y="' + (y + h / 2 + 4) + '" font-size="12" fill="' + (pos ? "#ff0d57" : "#1e88e5") +
+      svg.push('<rect x="' + x1.toFixed(1) + '" y="' + y + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="2" fill="' + (pos ? POS : NEGB) + '"/>');
+      svg.push('<circle cx="10" cy="' + (y + h / 2 - 4) + '" r="5" fill="' + r.d.col + '"/>');
+      svg.push('<text x="' + (pos ? x1 + w + 6 : x1 - 6).toFixed(1) + '" y="' + (y + h / 2 + 4) + '" font-size="12" fill="' + (pos ? POS : NEG) +
         '" text-anchor="' + (pos ? "start" : "end") + '">' + (pos ? "+" : "−") + Math.abs(r.v * 100).toFixed(1) + " pp</text>");
-      svg.push('<text x="' + (L - 70) + '" y="' + (y + h / 2) + '" font-size="12.5" text-anchor="end" fill="#333">' + esc(r.d.name) + "</text>");
-      svg.push('<text x="' + (L - 70) + '" y="' + (y + h / 2 + 13) + '" font-size="10.5" text-anchor="end" fill="#777">' + esc(r.d.sub) + "</text>");
+      svg.push('<text x="22" y="' + (y + h / 2) + '" font-size="12.5" fill="#1d2733">' + esc(r.d.name) + "</text>");
+      svg.push('<text x="22" y="' + (y + h / 2 + 13) + '" font-size="10.5" fill="#888">' + esc(r.d.sub) + "</text>");
     });
     svg.push("</svg>");
     document.getElementById("domains").innerHTML = svg.join("");
@@ -220,7 +286,7 @@
 
   function update() {
     var x = values(), sh = C.shap(M, x, 300, 2026);
-    renderRisk(sh.fx, sh); renderWaterfall(sh, x); renderDomains(sh);
+    renderRisk(sh.fx, sh); renderForce(sh, x); renderWaterfall(sh, x); renderDomains(sh);
     var mb = document.getElementById("mobile-bar");
     mb.innerHTML = "Estimated probability <b>" + fmt(sh.fx) + "</b> · " + (sh.fx >= M.threshold ? "Above" : "Below") + " threshold";
     mb.className = "mobile-bar " + (sh.fx >= M.threshold ? "high" : "low");

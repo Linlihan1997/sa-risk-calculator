@@ -37,40 +37,50 @@
 
     <section id="tab-analysis" class="tabpanel">
       <div class="grid">
-        <div class="card" id="risk-card">
-          <div class="card-head">
-            <h2>Risk Assessment</h2>
-            <span id="risk-badge" class="badge">—</span>
-          </div>
-          <div class="card-body center">
-            <div class="outcome-label">Estimated suicide attempt risk</div>
-            <div id="risk-icon" class="risk-icon" aria-hidden="true"></div>
-            <div id="risk-prob" class="risk-prob">—</div>
-            <div id="risk-text" class="risk-text"></div>
-            <div class="meter-title">Risk Meter</div>
-            <div class="meter" role="img" id="meter" aria-label="Risk meter">
-              <div class="meter-track"></div>
-              <div class="meter-threshold" id="meter-threshold" title="Classification threshold"></div>
-              <div class="meter-marker" id="meter-marker"></div>
+        <div class="col">
+          <div class="card" id="risk-card">
+            <div class="card-head">
+              <h2>Risk assessment</h2>
+              <span id="risk-badge" class="badge">—</span>
             </div>
-            <div class="meter-scale"><span>0%</span><span id="thr-label">Threshold 36%</span><span>100%</span></div>
-            <div class="factors">
-              <h3>Key contributing factors</h3>
-              <ul id="factor-list"></ul>
+            <div class="card-body">
+              <div class="risk-row">
+                <div>
+                  <div id="risk-prob" class="risk-prob">—</div>
+                  <div class="risk-cap">estimated probability of suicide attempt</div>
+                </div>
+                <div id="risk-text" class="risk-text"></div>
+              </div>
+              <div class="meter" role="img" id="meter" aria-label="Risk meter">
+                <div class="meter-track"></div>
+                <div class="meter-threshold" id="meter-threshold"><span id="thr-label">Threshold 36%</span></div>
+                <div class="meter-marker" id="meter-marker"></div>
+              </div>
+              <div class="meter-scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+              <h3 class="sub-title">Key contributing factors</h3>
+              <ul id="factor-list" class="factors"></ul>
+            </div>
+          </div>
+
+          <div class="card" id="domain-card">
+            <div class="card-head"><h2>Contributions by theoretical domain</h2></div>
+            <div class="card-body">
+              <p class="muted">SHAP values summed within the domains of the ideation-to-action framework, in percentage points (pp).
+                Acquired capability reflects exposure to violence and illicit drug use; motivational factors reflect sadness and bullying.</p>
+              <div id="domains"></div>
             </div>
           </div>
         </div>
 
         <div class="card" id="shap-card">
-          <div class="card-head"><h2>Prediction Explanation (SHAP)</h2></div>
+          <div class="card-head"><h2>Prediction explanation (SHAP)</h2></div>
           <div class="card-body">
-            <p class="muted">How each predictor moves the estimated probability away from the average prediction E[f(X)].
-              <span class="red-txt">Red bars</span> increase the probability; <span class="blue-txt">blue bars</span> decrease it.</p>
+            <p class="muted">How each predictor moves the estimated probability <i>f</i>(<i>x</i>) away from the average prediction E[<i>f</i>(<i>X</i>)].
+              <span class="pos-txt">Red</span> segments increase the probability; <span class="neg-txt">blue</span> segments decrease it.</p>
+            <h3 class="sub-title">Force plot</h3>
+            <div id="force"></div>
+            <h3 class="sub-title">Contributions of individual predictors</h3>
             <div id="waterfall"></div>
-            <h3 class="domain-title">Contributions by theoretical domain</h3>
-            <p class="muted">The same SHAP values summed within the domains of the ideation-to-action framework, in percentage points (pp).
-              Acquired capability reflects exposure to violence and illicit drug use; motivational factors reflect sadness and bullying.</p>
-            <div id="domains"></div>
           </div>
         </div>
       </div>
@@ -89,7 +99,7 @@
         <div class="card-body">
           <h2>About the model</h2>
           <p>The calculator implements the final logistic regression (LR) model from the study
-            <em>“Machine Learning to Identify Adolescents With Suicidal Ideation at High Risk of Suicide Attempt: Development and Validation Study.”</em></p>
+            <em>“What Distinguishes Adolescents Who Attempt Suicide From Those Who Only Consider It? Theory-Informed Interpretable Machine Learning and a Web-Based Risk Calculator.”</em></p>
           <table class="kv">
             <tr><th>Data source</th><td>US national Youth Risk Behavior Survey (YRBS), 2019, 2021, 2023 and 2025</td></tr>
             <tr><th>Population</th><td>Students aged 14–17 years in grades 9–12 reporting serious suicidal ideation in the past 12 months (n = 9,824)</td></tr>
@@ -107,11 +117,11 @@
             <li>Predictors and outcome were measured concurrently; whether the model predicts future attempts among ideators who have not yet attempted requires prospective validation.</li>
             <li>All information is self-reported in an anonymous school-based survey; performance in clinical settings has not been evaluated.</li>
             <li>The model was developed in US high school students and has not been externally validated.</li>
-            <li>Positive predictive value depends on prevalence and will be lower in populations with fewer attempts (see Table S10 of the paper).</li>
+            <li>Positive predictive value depends on prevalence and will be lower in populations with fewer attempts (see Table S18 of the paper).</li>
           </ul>
 
           <h2>Model equation</h2>
-          <p class="muted">Probability = 1 / [1 + exp(−(β<sub>0</sub> + Σ β<sub>i</sub>x<sub>i</sub>))], with coefficients on the original scale of the predictors (Table S8 of the paper).</p>
+          <p class="muted">Probability = 1 / [1 + exp(−(β<sub>0</sub> + Σ β<sub>i</sub>x<sub>i</sub>))], with coefficients on the original scale of the predictors (Table S10 of the paper).</p>
           <div id="coef-table"></div>
         </div>
       </div>
