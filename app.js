@@ -76,6 +76,7 @@
   var ICON_HIGH = '<svg viewBox="0 0 48 44" width="52" height="48"><path d="M24 3L46 41H2z" fill="#c8102e"/><rect x="22" y="15" width="4" height="14" rx="2" fill="#fff"/><circle cx="24" cy="34.5" r="2.4" fill="#fff"/></svg>';
   var ICON_LOW = '<svg viewBox="0 0 48 48" width="50" height="50"><circle cx="24" cy="24" r="21" fill="#1d4ed8"/><rect x="22" y="12" width="4" height="15" rx="2" fill="#fff"/><circle cx="24" cy="33.5" r="2.4" fill="#fff"/></svg>';
 
+  function nz(s) { return String(s).replace(/^([+\-−]?)0\./, "$1."); }
   function fmt(p) { return (p * 100).toFixed(0) + "%"; }
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
@@ -131,14 +132,14 @@
       var xt = X(t);
       svg.push('<line x1="' + xt + '" y1="' + top + '" x2="' + xt + '" y2="' + axisY + '" stroke="#eef0f3"/>');
       svg.push('<line x1="' + xt + '" y1="' + axisY + '" x2="' + xt + '" y2="' + (axisY + 5) + '" stroke="#333"/>');
-      svg.push('<text x="' + xt + '" y="' + (axisY + 18) + '" font-size="12" text-anchor="middle" fill="#333">' + t.toFixed(step >= 0.1 - 1e-9 ? 1 : step >= 0.01 - 1e-9 ? 2 : 3) + "</text>");
+      svg.push('<text x="' + xt + '" y="' + (axisY + 18) + '" font-size="12" text-anchor="middle" fill="#333">' + (Math.abs(t) < 1e-9 ? "0" : nz(t.toFixed(step >= 0.1 - 1e-9 ? 1 : step >= 0.01 - 1e-9 ? 2 : 3))) + "</text>");
     }
     svg.push('<line x1="' + L + '" y1="' + axisY + '" x2="' + Rr + '" y2="' + axisY + '" stroke="#333"/>');
     // f(x) and E[f(X)] reference lines
     svg.push('<line x1="' + X(sh.fx) + '" y1="' + (top - 8) + '" x2="' + X(sh.fx) + '" y2="' + (top + rh) + '" stroke="#999" stroke-dasharray="2,2"/>');
-    svg.push('<text x="' + X(sh.fx) + '" y="' + (top - 14) + '" font-size="12.5" text-anchor="middle" fill="#333"><tspan font-style="italic">f(x)</tspan> = ' + sh.fx.toFixed(3) + "</text>");
+    svg.push('<text x="' + X(sh.fx) + '" y="' + (top - 14) + '" font-size="12.5" text-anchor="middle" fill="#333"><tspan font-style="italic">f(x)</tspan> = ' + nz(sh.fx.toFixed(3)) + "</text>");
     svg.push('<line x1="' + X(sh.base) + '" y1="' + (axisY - rh) + '" x2="' + X(sh.base) + '" y2="' + axisY + '" stroke="#999" stroke-dasharray="2,2"/>');
-    svg.push('<text x="' + X(sh.base) + '" y="' + (axisY + 36) + '" font-size="12.5" text-anchor="middle" fill="#333">E[<tspan font-style="italic">f(X)</tspan>] = ' + sh.base.toFixed(3) + "</text>");
+    svg.push('<text x="' + X(sh.base) + '" y="' + (axisY + 36) + '" font-size="12.5" text-anchor="middle" fill="#333">E[<tspan font-style="italic">f(X)</tspan>] = ' + nz(sh.base.toFixed(3)) + "</text>");
 
     rows.forEach(function (row, r) {
       var y = top + r * rh + 5, h = rh - 10, a = segs[r][0], b = segs[r][1], pos = b >= a;
@@ -151,7 +152,7 @@
         var nx = X(b);
         svg.push('<line x1="' + nx + '" y1="' + (y - 5) + '" x2="' + nx + '" y2="' + (y + h + 5) + '" stroke="#bbb" stroke-width="0.8"/>');
       }
-      var txt = (row.val >= 0 ? "+" : "−") + Math.abs(row.val).toFixed(3);
+      var txt = (row.val >= 0 ? "+" : "−") + nz(Math.abs(row.val).toFixed(3));
       var inside = w > 52;
       var tx = inside ? x1 + w / 2 : (pos ? x1 + w + 6 : x1 - 6);
       svg.push('<text x="' + tx + '" y="' + (y + h / 2 + 4) + '" font-size="12" fill="' + (inside ? "#fff" : col) + '" text-anchor="' +

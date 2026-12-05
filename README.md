@@ -11,7 +11,7 @@ The page runs entirely in the browser (HTML + JavaScript). There is no server; n
 ## What it does
 
 - Takes the 18 model predictors (demographics, mental health, substance use, violence victimization, sexual behavior and sports-related concussion).
-- Returns an estimated suicide attempt risk for adolescents who report serious suicidal ideation. It is classified against the F1-optimal threshold of 0.36.
+- Returns an estimated suicide attempt risk for adolescents who report serious suicidal ideation. It is classified against the F1-optimal threshold of .36.
 - Shows a SHAP waterfall plot on the probability scale.
   - The SHAP values come from a permutation explainer with 300 antithetic permutations and a fixed seed.
   - The background sample is 200 observations from the training set.
